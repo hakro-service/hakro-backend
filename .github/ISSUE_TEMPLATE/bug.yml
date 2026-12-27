@@ -1,0 +1,38 @@
+name: Bug
+description: 재현 가능한 결함 보고
+title: "[FIX] "
+labels: ["fix"]
+body:
+  - type: textarea
+    id: actual
+    attributes:
+      label: 실제 동작
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 기대 동작
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 재현 절차
+      description: 이메일, OTP 코드, 토큰, 이수내역 원본은 지우고 적어 주세요.
+    validations:
+      required: true
+  - type: dropdown
+    id: impact
+    attributes:
+      label: 영향
+      options:
+        - 기능 오류(데이터 영향 없음)
+        - 잘못된 추천·졸업요건 결과
+        - 데이터 손상·유실 가능성
+        - 인증·개인정보 노출 가능성
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: "개인정보나 비밀값이 드러나는 보안 취약점은 공개 Issue로 올리지 말고 팀원에게 직접 알려 주세요."

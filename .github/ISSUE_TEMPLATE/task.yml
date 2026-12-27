@@ -1,0 +1,72 @@
+name: Task
+description: 기능 추가나 결함 수정이 아닌 작업 (chore, refactor, test, style, docs)
+title: "[CHORE] "
+labels: ["chore"]
+body:
+  - type: markdown
+    attributes:
+      value: "기본 Label은 `chore`입니다. 다른 작업 유형을 고르면 등록 후 Label과 제목 접두사를 바꿔 주세요."
+  - type: dropdown
+    id: type
+    attributes:
+      label: 작업 유형
+      description: "`docs/conventions/git-collaboration.md` §5를 따릅니다."
+      options:
+        - chore (빌드, 의존성, CI, 설정)
+        - refactor (동작 변경 없는 구조 개선)
+        - test (테스트 추가·수정)
+        - style (포맷팅)
+        - docs (문서)
+    validations:
+      required: true
+  - type: textarea
+    id: purpose
+    attributes:
+      label: 목적
+    validations:
+      required: true
+  - type: textarea
+    id: work
+    attributes:
+      label: 작업 내용
+    validations:
+      required: true
+  - type: input
+    id: spec
+    attributes:
+      label: 관련 계획·기능 ID
+      description: 예) 계획 01 Task 7. 없으면 "없음"
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: 담당 패키지
+      multiple: true
+      options:
+        - common
+        - catalog
+        - student
+        - auth
+        - transcript
+        - graduation
+        - recommend
+        - explain
+        - account
+        - infra/.github
+        - docs
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 완료 조건
+    validations:
+      required: true
+  - type: input
+    id: owner
+    attributes:
+      label: 담당자
+      description: A 또는 B (GitHub ID)
+    validations:
+      required: true

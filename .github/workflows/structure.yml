@@ -1,0 +1,39 @@
+name: Structure checks
+
+on:
+  pull_request:
+  push:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+jobs:
+  repository-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Verify required paths
+        shell: bash
+        run: |
+          set -euo pipefail
+          required=(
+            LICENSE
+            CONTRIBUTING.md
+            docs/conventions/git-collaboration.md
+            docs/specs/2026-12-26-hakro-backend-design.md
+            docs/adr/001-tech-stack.md
+            docs/adr/002-deployment-and-components.md
+            docs/adr/003-collaboration-and-quality-gate.md
+            config/checkstyle/naver-checkstyle.xml
+            config/checkstyle/naver-checkstyle-suppressions.xml
+          )
+          for path in "${required[@]}"; do
+            test -f "$path" || { echo "Missing required file: $path"; exit 1; }
+          done
+      - name: Reject committed environment files
+        shell: bash
+        run: |
+          set -euo pipefail
+          tracked_env=$(git ls-files | grep -E '(^|/)\.env($|\.)' | grep -v '\.env\.example$' || true)
+          test -z "$tracked_env" || { echo "$tracked_env"; exit 1; }
