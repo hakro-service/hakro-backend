@@ -319,7 +319,7 @@ CI는 이어서 `./gradlew bootJar`로 배포 JAR가 만들어지는지 확인�
   - 새 Security Hotspot 모두 검토
   - 신규 코드 Coverage 80% 이상
   - 신규 코드 중복 3% 이하
-  - **추가: 신규 코드의 Major(High) 이상 Issue 0건**(FinGuard 권장안). 정확한 조건 이름은 SonarCloud 화면에서 확인해 고른다.
+  - **추가: 신규 코드의 Major 이상 Issue 0건**(FinGuard 권장안). Blocker Issues·Critical Issues·Major Issues 3개 조건을 각각 `> 0`이면 실패로 건다(2026-12-27 설정 완료).
 - 내부 PR과 push에서 `SONAR_TOKEN`이 없으면 CI가 **실패**한다. 토큰이 빠져 Sonar 없이 통과하는 경로를 막기 위해서다.
 - 장애 예외: SonarCloud 장애가 30분을 넘으면, 두 사람이 합의해 그 PR만 Sonar 없이 Merge할 수 있다. 이때 PR에 `sonar-skip` Label과 장애 시각·SHA를 남기고, 복구 후 `develop`의 다음 분석에서 그 변경의 Issue를 확인한다. 토큰을 지우는 방식으로 우회하지 않는다.
 - 자동 분석(Automatic Analysis)은 끈다. CI 분석과 함께 켜 두면 분석이 실패한다.
@@ -328,7 +328,13 @@ CI는 이어서 `./gradlew bootJar`로 배포 JAR가 만들어지는지 확인�
 
 - Java 코드는 **NAVER HackDay Java Convention**(<https://naver.github.io/hackday-conventions-java/>)을 따른다.
 - `config/checkstyle/naver-checkstyle.xml`로 검사한다. 심각도가 warning이라 빌드는 멈추지 않고, 결과는 SonarCloud로 넘긴다.
-- 들여쓰기는 공백 4칸이다(계획 코드와 같다). 한 줄 최대 120자.
+- 들여쓰기는 **공백 4칸**이다. NAVER 규칙 중 `[indentation-tab]`(탭 들여쓰기)만 예외로 따르지 않는다. 계획 코드가 모두 공백이고, Spring Initializr가 만든 파일의 탭도 공백으로 바꾼다. 원본 Checkstyle 설정은 탭을 검사하지 않으므로 `FileTabCharacter`를 추가해 탭이 든 파일을 경고한다. SonarCloud Sonar way도 탭 규칙(`java:S105`)이 꺼져 있어 이 경고가 유일한 검사다.
+- 줄바꿈은 LF다(NAVER `[newline-lf]`). Windows의 `core.autocrlf`가 작업 트리를 CRLF로 바꾸면 로컬 `check`에서 모든 줄이 경고되므로, `.gitattributes`의 `* text=auto eol=lf`로 작업 트리도 LF로 맞춘다. `*.bat`만 CRLF다.
+- 한 줄 최대 120자.
+- 요청·응답 DTO의 위치:
+  - 엔드포인트 하나에서만 쓰고 필드가 몇 개뿐이면 컨트롤러 안에 중첩 record로 둘 수 있다(예: `HealthController.HealthResponse`).
+  - 계약 record, 다른 클래스(서비스·다른 컨트롤러·fixture 테스트)도 쓰는 DTO, 중첩 구조가 있는 DTO는 별도 파일로 둔다.
+  - 중첩 record라도 이름은 저장소 전체에서 겹치지 않게 짓는다(`Response`, `Request` 금지). springdoc은 스키마 이름에 클래스의 짧은 이름만 써서, 이름이 같으면 Swagger 문서에서 한쪽 스키마가 다른 쪽을 덮어쓴다.
 
 ---
 

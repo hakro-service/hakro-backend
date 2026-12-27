@@ -56,7 +56,7 @@
 | ② | Issue = 계획 하나(담당이 다르거나 먼저 기다리는 Task는 분리), **Merge commit만**, `type: subject`(scope 없음) | Squash: 계획의 Step 커밋이 하나로 뭉쳐 bisect 단위가 커진다. scope 괄호: FinGuard 규칙과 다르고 담을 정보는 subject로 충분하다 |
 | ③ | `./gradlew check` = test + Checkstyle(warning) + **JaCoCo LINE 80%** + enforceTestPresence, 이어서 `bootJar`. CI에서 **SonarCloud(OSS 플랜)** 분석 후 Quality Gate를 기다린다. 토큰이 없으면 CI 실패 | SonarQube 직접 설치: 2GB 이상이 필요해 1GB EC2에 올릴 수 없고, 별도 서버는 비용과 운영 부담만 늘린다. 커버리지 60%에서 시작: 계획이 TDD라 낮출 근거가 없다 |
 | ③ 제외 | `*Application`, `*Config`, `web/stub/**` | FinGuard는 `*Application`만 뺐다. 학로는 12/30까지 가짜 응답 컨트롤러(계획 12)가 있고, 곧 지울 코드라 테스트 비용이 아깝다. `*Config`는 빈 조립만 둔다는 규칙을 함께 건다 |
-| ③ Gate | Sonar way 복사본 `hakro` + 신규 Major(High) 이상 Issue 0건 | 일반 Free 플랜: `develop` 대상 PR을 분석하지 못해 기능 PR에서 Sonar가 돌지 않는다. Free + Release PR에서만 검사: 문제를 늦게 발견한다. Free + develop 폐지: ① 결정과 충돌한다. OSS 플랜의 대가는 코드를 MIT로 공개하는 것이며 팀이 받아들였다(2026-12-27) |
+| ③ Gate | Sonar way 복사본 `hakro` + 신규 Major 이상(Blocker·Critical·Major) Issue 0건 | 일반 Free 플랜: `develop` 대상 PR을 분석하지 못해 기능 PR에서 Sonar가 돌지 않는다. Free + Release PR에서만 검사: 문제를 늦게 발견한다. Free + develop 폐지: ① 결정과 충돌한다. OSS 플랜의 대가는 코드를 MIT로 공개하는 것이며 팀이 받아들였다(2026-12-27) |
 | ④ | ADR-002 §8 규칙 4를 그대로 쓰고, `contract` Label과 PR 체크리스트로 드러낸다 | — |
 | ⑤ | 관리형 서비스(GitHub Actions + SonarCloud), 추가 비용 0원 | — |
 
@@ -74,3 +74,4 @@
 - CI 1회가 15분을 넘으면 통합 테스트를 나눠 병렬로 돌린다.
 - 팀이 3명 이상이 되면 CODEOWNERS로 패키지별 리뷰어를 지정한다(지금은 2명이라 상대 팀원이 곧 리뷰어).
 - 출시 후 배포가 하루 1회 이상으로 잦아지면 develop을 없애고 main 하나로 단순화하는 것을 검토한다.
+- SonarCloud가 Blocker·Critical·Major Issues 지표(Standard 심각도, 화면에 Deprecated 표시)를 없애거나 Gate에서 평가하지 않으면, 조직을 MQR 모드로 바꾸고 같은 뜻의 Blocker·High·Medium Severity Issues 3개 조건으로 옮긴다(대응: Critical↔High, Major↔Medium). 2026-12-27 설정 시점에는 지표가 계산되므로 그대로 둔다.

@@ -36,6 +36,13 @@ The following rules in the Naver coding convention cannot be checked by this con
         <property name="lineSeparator" value="lf"/>
     </module>
 
+    <!-- 학로 예외: NAVER [indentation-tab](탭 들여쓰기) 대신 공백 4칸을 쓴다(협업 규칙 §9.4).
+         원본 설정은 탭을 검사하지 않고 tabWidth=4로 계산해 탭 들여쓰기도 Indentation을 통과하므로 따로 막는다. -->
+    <module name="FileTabCharacter">
+        <property name="eachLine" value="false"/>
+        <message key="file.containsTab" value="[hakro-indentation-space] 탭 대신 공백 4칸으로 들여쓴다."/>
+    </module>
+
     <!-- [no-trailing-spaces] -->
     <module name="RegexpSingleline">
         <property name="format" value="^(?!\s+\* $).*?\s+$"/>
