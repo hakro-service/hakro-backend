@@ -1,0 +1,24 @@
+spring:
+  application:
+    name: hakro-backend
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+  mvc:
+    problemdetails:
+      enabled: true
+
+server:
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+hakro:
+  build-sha: ${BUILD_SHA:local}
