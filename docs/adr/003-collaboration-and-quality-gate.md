@@ -54,7 +54,7 @@
 |---|---|---|
 | ① | **main + develop**(FinGuard와 동일), Release PR로 배포 | (a) main 하나: 가볍지만 main에 Merge하면 바로 배포 후보가 되어, 1/3 연결 전 미완성 기능이 섞인다. 심사 중 서비스를 유지해야 하는 상황에서 위험하다. (c) 기능 플래그: 10일 일정에 도입 비용이 크다. 추가 비용은 약 1시간(가정)이라 감당할 수 있다 |
 | ② | Issue = 계획 하나(담당이 다르거나 먼저 기다리는 Task는 분리), **Merge commit만**, `type: subject`(scope 없음) | Squash: 계획의 Step 커밋이 하나로 뭉쳐 bisect 단위가 커진다. scope 괄호: FinGuard 규칙과 다르고 담을 정보는 subject로 충분하다 |
-| ③ | `./gradlew check` = test + Checkstyle(warning) + **JaCoCo LINE 80%** + enforceTestPresence, 이어서 `bootJar`. CI에서 **SonarCloud(OSS 플랜)** 분석 후 Quality Gate를 기다린다. 토큰이 없으면 CI 실패 | SonarQube 직접 설치: 2GB 이상이 필요해 1GB EC2에 올릴 수 없고, 별도 서버는 비용과 운영 부담만 늘린다. 커버리지 60%에서 시작: 계획이 TDD라 낮출 근거가 없다 |
+| ③ | `./gradlew check` = test + Checkstyle(warning) + **JaCoCo LINE 80%** + enforceTestPresence, 이어서 `bootJar`. CI에서 **SonarCloud(OSS 플랜)** 분석 후 Quality Gate를 기다린다. 토큰이 없으면 CI 실패 | SonarQube 직접 설치: 2GB 이상이 필요해 1GB EC2에 올릴 수 없고, 별도 서버는 비용과 운영 부담만 늘린다. 커버리지 60%에서 시작: 계획이 TDD라 낮출 근거가 없다. Checkstyle 결과를 SonarCloud로 보내기(`sonar.java.checkstyle.reportPaths`): 외부 이슈는 심각도가 고정이라 Major로 들어오면 Gate의 신규 Major 0건 조건에 스타일 경고가 걸려 PR이 막힐 수 있다. Checkstyle은 warning으로 두고 리뷰에서 본다(2026-12-28) |
 | ③ 제외 | `*Application`, `*Config`, `web/stub/**` | FinGuard는 `*Application`만 뺐다. 학로는 12/30까지 가짜 응답 컨트롤러(계획 12)가 있고, 곧 지울 코드라 테스트 비용이 아깝다. `*Config`는 빈 조립만 둔다는 규칙을 함께 건다 |
 | ③ Gate | Sonar way 복사본 `hakro` + 신규 Major 이상(Blocker·Critical·Major) Issue 0건 | 일반 Free 플랜: `develop` 대상 PR을 분석하지 못해 기능 PR에서 Sonar가 돌지 않는다. Free + Release PR에서만 검사: 문제를 늦게 발견한다. Free + develop 폐지: ① 결정과 충돌한다. OSS 플랜의 대가는 코드를 MIT로 공개하는 것이며 팀이 받아들였다(2026-12-27) |
 | ④ | ADR-002 §8 규칙 4를 그대로 쓰고, `contract` Label과 PR 체크리스트로 드러낸다 | — |

@@ -327,7 +327,7 @@ CI는 이어서 `./gradlew bootJar`로 배포 JAR가 만들어지는지 확인�
 ### 9.4 Code Convention
 
 - Java 코드는 **NAVER HackDay Java Convention**(<https://naver.github.io/hackday-conventions-java/>)을 따른다.
-- `config/checkstyle/naver-checkstyle.xml`로 검사한다. 심각도가 warning이라 빌드는 멈추지 않고, 결과는 SonarCloud로 넘긴다.
+- `config/checkstyle/naver-checkstyle.xml`로 검사한다. 심각도가 warning이라 빌드는 멈추지 않는다. 경고는 로컬 `build/reports/checkstyle/`과 CI 로그에서 확인하고 리뷰에서 지적한다. 결과를 SonarCloud로 보내지 않는다: 외부 이슈는 심각도가 고정이라, Major로 들어오면 Gate `hakro`의 신규 Major 0건 조건에 스타일 경고가 걸려 PR이 막힐 수 있다.
 - 들여쓰기는 **공백 4칸**이다. NAVER 규칙 중 `[indentation-tab]`(탭 들여쓰기)만 예외로 따르지 않는다. 계획 코드가 모두 공백이고, Spring Initializr가 만든 파일의 탭도 공백으로 바꾼다. 원본 Checkstyle 설정은 탭을 검사하지 않으므로 `FileTabCharacter`를 추가해 탭이 든 파일을 경고한다. SonarCloud Sonar way도 탭 규칙(`java:S105`)이 꺼져 있어 이 경고가 유일한 검사다.
 - 줄바꿈은 LF다(NAVER `[newline-lf]`). Windows의 `core.autocrlf`가 작업 트리를 CRLF로 바꾸면 로컬 `check`에서 모든 줄이 경고되므로, `.gitattributes`의 `* text=auto eol=lf`로 작업 트리도 LF로 맞춘다. `*.bat`만 CRLF다.
 - 한 줄 최대 120자.
