@@ -20,7 +20,7 @@
 ## 확인
 
 - [ ] 사이드바 Label, Milestone, Project를 Issue와 같은 값으로 지정했습니다. (자동으로 붙지 않습니다)
-- [ ] 사이드바 Development에 Issue를 연결했습니다. (`develop` base PR은 `closes`만으로 연결·Close되지 않습니다)
+- [ ] 위 `closes #번호`로 사이드바 Development에 Issue가 연결된 것을 확인했습니다. (hotfix처럼 base가 `main`이면 직접 연결합니다)
 - [ ] `{type}/{issue}-{설명}` 브랜치에서 작업했고, 커밋은 `type: subject` 형식으로 정리했습니다.
 - [ ] 로컬에서 `./gradlew check`가 통과했습니다. (Docker 실행 중)
 - [ ] 성공 경로와 실패 경로(오류 `code`) 테스트를 추가하거나 갱신했습니다.
@@ -41,7 +41,7 @@
 - [ ] 리뷰어가 볼 핵심 파일이나 판단 지점을 적었습니다.
 - [ ] SonarCloud Quality Gate를 통과했습니다. (장애 예외로 건너뛰었다면 `sonar-skip` Label과 장애 시각을 남겼습니다)
 - [ ] 모든 Review 대화를 해결한 뒤 Merge commit으로 Merge합니다.
-- [ ] Merge 후 Issue를 직접 Close합니다.
+- [ ] Merge 후 Issue가 닫혔는지 확인합니다. (base가 `main`이면 직접 Close합니다)
 
 ## 테스트 결과
 

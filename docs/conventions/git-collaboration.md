@@ -27,9 +27,7 @@ CI: ./gradlew check + SonarCloud Quality Gate
 ↓
 상대 팀원 Review → 승인
 ↓
-develop Merge (Merge commit)
-↓
-Issue 직접 Close
+develop Merge (Merge commit) → Issue 자동 Close
 ```
 
 배포는 `main`에서만 일어난다(ADR-002 §3). `develop`을 배포하려면 Release PR을 연다.
@@ -97,9 +95,11 @@ Issue와 PR **양쪽에** 지정한다. Issue 템플릿은 Label만 자동으로
 
 ```text
 main            배포 가능한 상태. Release PR과 hotfix만 받는다
-└─ develop      통합
+└─ develop      통합. 저장소 기본 브랜치
    └─ {type}/{issue}-{설명}   Issue 단위, Merge 후 삭제
 ```
+
+저장소 기본 브랜치는 `develop`이다(2026-12-29 변경). Issue 사이드바의 Create a branch와 새 PR의 base가 자동으로 `develop`이 된다. Release PR과 hotfix PR은 base를 `main`으로 직접 고른다.
 
 ### 3.2 이름
 
@@ -202,10 +202,10 @@ Issue 템플릿과 자동으로 붙는 Label: Bug → `fix`, Feature → `feat`,
 
 ### 6.3 Issue 연결 주의
 
-GitHub의 자동 Close는 기본 브랜치(`main`)에 Merge될 때만 동작한다. base가 `develop`이면 `closes #12`를 써도 Issue가 닫히지 않는다.
+GitHub의 자동 연결·Close는 기본 브랜치(`develop`)에 Merge될 때만 동작한다.
 
-- 사이드바 **Development**에서 Issue를 직접 연결한다.
-- Merge 후 작성자가 Issue를 **직접 Close**한다.
+- 기능 PR(base = `develop`)은 본문의 `closes #12`로 Issue가 연결되고, Merge되면 자동으로 닫힌다.
+- base가 `main`인 PR(hotfix)은 `closes`가 동작하지 않는다. 사이드바 **Development**에서 Issue를 직접 연결하고, Merge 후 작성자가 **직접 Close**한다.
 
 ---
 
@@ -250,7 +250,7 @@ Block force pushes, 삭제 금지
 필수 검사는 한 번 이상 실행된 뒤에야 목록에 나타나므로 다음 순서로 건다.
 
 1. 협업 규칙 문서·템플릿·`structure.yml`을 `main`에 첫 커밋으로 올린다(보호 전이라 직접 Push 가능한 유일한 시점).
-2. `main`에서 `develop`을 만들고, 저장소 기본 브랜치는 `main`으로 둔다.
+2. `main`에서 `develop`을 만든다. 저장소 기본 브랜치는 처음에 `main`으로 두었다가 2026-12-29 `develop`으로 바꿨다(§3.1).
 3. 두 브랜치에 PR·승인·대화 해결·force push 차단을 건다. 필수 검사는 아직 `repository-contract`만 건다(1에서 이미 실행됨).
 4. 계획 01 Task 1(골격) PR은 리뷰와 `repository-contract`만으로 Merge한다. 이 PR은 아직 CI가 없으므로 PR 본문에 로컬 `./gradlew test` 결과를 붙인다.
 5. 계획 01 Task 7(CI) PR에서 `build`가 처음 실행되면, Merge 전에 필수 검사에 `build`를 추가한다. 그 뒤로는 모든 PR이 `build`를 통과해야 한다.
@@ -397,10 +397,10 @@ Branch   feat/7-recommend-scoring (develop에서)
 Commit   feat: 공강 점수와 선호 enum 추가
          feat: 꿀교양 점수 추가
          ...
-PR       [FEAT] 추천 점수 계산 (계획 02)  base=develop, closes #7, Development=#7
+PR       [FEAT] 추천 점수 계산 (계획 02)  base=develop, closes #7
 CI       check PASS · Coverage 86% · SonarCloud Quality Gate PASS
 Review   A APPROVED
-Merge    Create a merge commit → 브랜치 삭제 → Issue #7 직접 Close
+Merge    Create a merge commit → 브랜치 자동 삭제 → Issue #7 자동 Close
 ```
 
 ---

@@ -22,9 +22,9 @@
 2. `develop`에서 `{type}/{issue}-{설명}` 브랜치를 만듭니다. 예: `feat/7-recommend-scoring`
 3. 커밋은 `type: subject` 형식(scope 없음, 50자 이내)으로 남깁니다.
 4. Push 전에 `./gradlew check`를 통과시키고, 자기 교정 커밋은 정리합니다.
-5. PR(base = `develop`) 제목은 `[TYPE] 작업 요약`이고, 템플릿을 채웁니다. 사이드바 Development에 Issue를 연결합니다.
+5. PR(base = `develop`) 제목은 `[TYPE] 작업 요약`이고, 템플릿을 채웁니다. 본문의 `closes #번호`로 Issue가 연결됩니다.
 6. CI(`check` + SonarCloud Quality Gate) 통과와 상대 팀원 승인 후 **Merge commit**으로 Merge합니다. Squash와 Rebase는 꺼져 있습니다.
-7. 브랜치를 지우고 Issue를 직접 Close합니다.
+7. Merge되면 브랜치는 자동으로 지워지고 Issue는 자동으로 닫힙니다. hotfix(base = `main`)만 Issue를 직접 Close합니다.
 8. 배포는 `develop → main` Release PR로 합니다.
 
 ## 품질 게이트
