@@ -8,9 +8,10 @@ on:
 permissions:
   contents: read
 
+# PR에서만 낡은 검사를 취소한다. main·develop push는 연달아 Merge해도 commit마다 끝까지 돌린다.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
@@ -19,6 +20,13 @@ jobs:
     env:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
     steps:
+      # 토큰이 빠져 Sonar 없이 통과하는 경로를 막는다. fork PR에는 secret이 전달되지 않지만 2명 팀이라 fork PR을 받지 않는다.
+      # 금방 끝나는 확인이라 맨 앞에 두어 토큰이 없으면 바로 실패한다.
+      - name: Require SONAR_TOKEN
+        if: env.SONAR_TOKEN == ''
+        run: |
+          echo "SONAR_TOKEN이 없습니다. 장애 예외는 협업 규칙 §9.3 절차를 따릅니다."
+          exit 1
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0   # SonarCloud가 신규 코드를 판정하려면 전체 이력이 필요하다
@@ -39,11 +47,5 @@ jobs:
         run: ./gradlew check --no-daemon
       - name: Build deployable JAR
         run: ./gradlew bootJar --no-daemon
-      # 토큰이 빠져 Sonar 없이 통과하는 경로를 막는다. fork PR에는 secret이 전달되지 않지만 2명 팀이라 fork PR을 받지 않는다.
-      - name: Require SONAR_TOKEN
-        if: env.SONAR_TOKEN == ''
-        run: |
-          echo "SONAR_TOKEN이 없습니다. 장애 예외는 협업 규칙 §9.3 절차를 따릅니다."
-          exit 1
       - name: SonarCloud analyze and wait for Quality Gate
         run: ./gradlew sonar --no-daemon -Dsonar.qualitygate.wait=true -Dsonar.qualitygate.timeout=600

@@ -66,7 +66,7 @@
 - 실패 경로:
   - SonarCloud가 장애이면 Gate를 통과할 수 없어 Merge가 막힌다. **예외 절차**: 장애가 30분을 넘으면 두 사람이 합의해 그 PR만 Sonar 없이 Merge하고, `sonar-skip` Label·장애 시각·SHA를 남긴다. 토큰을 지우는 방식으로 우회하지 않는다. `check`는 건너뛰지 않는다.
   - 상대 팀원이 리뷰할 수 없으면 Merge가 막힌다. hotfix도 승인이 필요하므로 대안이 아니다. 그동안 코드 배포는 멈추고 ADR-002의 기존 복구 절차(last-good 롤백)만 쓴다.
-  - 배포가 품질 게이트를 건너뛰는 경로: 배포 워크플로(계획 13)는 같은 SHA의 `CI / build` 성공 뒤에만 실행한다. CI의 `cancel-in-progress`와 배포의 `deploy-prod`(취소 안 함)는 서로 다른 concurrency 그룹으로 둔다.
+  - 배포가 품질 게이트를 건너뛰는 경로: 배포 워크플로(계획 13)는 같은 SHA의 `CI / build` 성공 뒤에만 실행한다. CI의 `cancel-in-progress`와 배포의 `deploy-prod`(취소 안 함)는 서로 다른 concurrency 그룹으로 둔다. CI는 PR에서만 낡은 검사를 취소하고 main·develop push는 취소하지 않는다. 연달아 Merge할 때 앞쪽 SHA의 `CI / build`가 취소되면 그 SHA는 배포 조건을 갖추지 못하기 때문이다.
 - 빠진 가지: 출시 후 긴급 수정 → hotfix 절차(규칙 §3.3)로 보완했다. 비밀값 유출 → `structure` 워크플로는 `.env` 파일 이름만 막으므로, GitHub Secret scanning·Push protection을 함께 켠다. 결합 오류(두 PR이 옛 base에서 각각 통과) → 보호 규칙에 "up to date"를 건다.
 
 ## 재검토 조건
