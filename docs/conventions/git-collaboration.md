@@ -27,9 +27,7 @@ CI: ./gradlew check + SonarCloud Quality Gate
 ↓
 상대 팀원 Review → 승인
 ↓
-develop Merge (Merge commit)
-↓
-Issue 직접 Close
+develop Merge (Merge commit) → Issue 자동 Close
 ```
 
 배포는 `main`에서만 일어난다(ADR-002 §3). `develop`을 배포하려면 Release PR을 연다.
@@ -97,9 +95,11 @@ Issue와 PR **양쪽에** 지정한다. Issue 템플릿은 Label만 자동으로
 
 ```text
 main            배포 가능한 상태. Release PR과 hotfix만 받는다
-└─ develop      통합
+└─ develop      통합. 저장소 기본 브랜치
    └─ {type}/{issue}-{설명}   Issue 단위, Merge 후 삭제
 ```
+
+저장소 기본 브랜치는 `develop`이다(2026-12-29 변경). Issue 사이드바의 Create a branch와 새 PR의 base가 자동으로 `develop`이 된다. Release PR과 hotfix PR은 base를 `main`으로 직접 고른다.
 
 ### 3.2 이름
 
@@ -202,10 +202,10 @@ Issue 템플릿과 자동으로 붙는 Label: Bug → `fix`, Feature → `feat`,
 
 ### 6.3 Issue 연결 주의
 
-GitHub의 자동 Close는 기본 브랜치(`main`)에 Merge될 때만 동작한다. base가 `develop`이면 `closes #12`를 써도 Issue가 닫히지 않는다.
+GitHub의 자동 연결·Close는 기본 브랜치(`develop`)에 Merge될 때만 동작한다.
 
-- 사이드바 **Development**에서 Issue를 직접 연결한다.
-- Merge 후 작성자가 Issue를 **직접 Close**한다.
+- 기능 PR(base = `develop`)은 본문의 `closes #12`로 Issue가 연결되고, Merge되면 자동으로 닫힌다.
+- base가 `main`인 PR(hotfix)은 `closes`가 동작하지 않는다. 사이드바 **Development**에서 Issue를 직접 연결하고, Merge 후 작성자가 **직접 Close**한다.
 
 ---
 
@@ -250,7 +250,7 @@ Block force pushes, 삭제 금지
 필수 검사는 한 번 이상 실행된 뒤에야 목록에 나타나므로 다음 순서로 건다.
 
 1. 협업 규칙 문서·템플릿·`structure.yml`을 `main`에 첫 커밋으로 올린다(보호 전이라 직접 Push 가능한 유일한 시점).
-2. `main`에서 `develop`을 만들고, 저장소 기본 브랜치는 `main`으로 둔다.
+2. `main`에서 `develop`을 만든다. 저장소 기본 브랜치는 처음에 `main`으로 두었다가 2026-12-29 `develop`으로 바꿨다(§3.1).
 3. 두 브랜치에 PR·승인·대화 해결·force push 차단을 건다. 필수 검사는 아직 `repository-contract`만 건다(1에서 이미 실행됨).
 4. 계획 01 Task 1(골격) PR은 리뷰와 `repository-contract`만으로 Merge한다. 이 PR은 아직 CI가 없으므로 PR 본문에 로컬 `./gradlew test` 결과를 붙인다.
 5. 계획 01 Task 7(CI) PR에서 `build`가 처음 실행되면, Merge 전에 필수 검사에 `build`를 추가한다. 그 뒤로는 모든 PR이 `build`를 통과해야 한다.
@@ -319,7 +319,7 @@ CI는 이어서 `./gradlew bootJar`로 배포 JAR가 만들어지는지 확인�
   - 새 Security Hotspot 모두 검토
   - 신규 코드 Coverage 80% 이상
   - 신규 코드 중복 3% 이하
-  - **추가: 신규 코드의 Major(High) 이상 Issue 0건**(FinGuard 권장안). 정확한 조건 이름은 SonarCloud 화면에서 확인해 고른다.
+  - **추가: 신규 코드의 Major 이상 Issue 0건**(FinGuard 권장안). Blocker Issues·Critical Issues·Major Issues 3개 조건을 각각 `> 0`이면 실패로 건다(2026-12-27 설정 완료).
 - 내부 PR과 push에서 `SONAR_TOKEN`이 없으면 CI가 **실패**한다. 토큰이 빠져 Sonar 없이 통과하는 경로를 막기 위해서다.
 - 장애 예외: SonarCloud 장애가 30분을 넘으면, 두 사람이 합의해 그 PR만 Sonar 없이 Merge할 수 있다. 이때 PR에 `sonar-skip` Label과 장애 시각·SHA를 남기고, 복구 후 `develop`의 다음 분석에서 그 변경의 Issue를 확인한다. 토큰을 지우는 방식으로 우회하지 않는다.
 - 자동 분석(Automatic Analysis)은 끈다. CI 분석과 함께 켜 두면 분석이 실패한다.
@@ -327,8 +327,14 @@ CI는 이어서 `./gradlew bootJar`로 배포 JAR가 만들어지는지 확인�
 ### 9.4 Code Convention
 
 - Java 코드는 **NAVER HackDay Java Convention**(<https://naver.github.io/hackday-conventions-java/>)을 따른다.
-- `config/checkstyle/naver-checkstyle.xml`로 검사한다. 심각도가 warning이라 빌드는 멈추지 않고, 결과는 SonarCloud로 넘긴다.
-- 들여쓰기는 공백 4칸이다(계획 코드와 같다). 한 줄 최대 120자.
+- `config/checkstyle/naver-checkstyle.xml`로 검사한다. 심각도가 warning이라 빌드는 멈추지 않는다. 경고는 로컬 `build/reports/checkstyle/`과 CI 로그에서 확인하고 리뷰에서 지적한다. 결과를 SonarCloud로 보내지 않는다: 외부 이슈는 심각도가 고정이라, Major로 들어오면 Gate `hakro`의 신규 Major 0건 조건에 스타일 경고가 걸려 PR이 막힐 수 있다.
+- 들여쓰기는 **공백 4칸**이다. NAVER 규칙 중 `[indentation-tab]`(탭 들여쓰기)만 예외로 따르지 않는다. 계획 코드가 모두 공백이고, Spring Initializr가 만든 파일의 탭도 공백으로 바꾼다. 원본 Checkstyle 설정은 탭을 검사하지 않으므로 `FileTabCharacter`를 추가해 탭이 든 파일을 경고한다. SonarCloud Sonar way도 탭 규칙(`java:S105`)이 꺼져 있어 이 경고가 유일한 검사다.
+- 줄바꿈은 LF다(NAVER `[newline-lf]`). Windows의 `core.autocrlf`가 작업 트리를 CRLF로 바꾸면 로컬 `check`에서 모든 줄이 경고되므로, `.gitattributes`의 `* text=auto eol=lf`로 작업 트리도 LF로 맞춘다. `*.bat`만 CRLF다.
+- 한 줄 최대 120자.
+- 요청·응답 DTO의 위치:
+  - 엔드포인트 하나에서만 쓰고 필드가 몇 개뿐이면 컨트롤러 안에 중첩 record로 둘 수 있다(예: `HealthController.HealthResponse`).
+  - 계약 record, 다른 클래스(서비스·다른 컨트롤러·fixture 테스트)도 쓰는 DTO, 중첩 구조가 있는 DTO는 별도 파일로 둔다.
+  - 중첩 record라도 이름은 저장소 전체에서 겹치지 않게 짓는다(`Response`, `Request` 금지). springdoc은 스키마 이름에 클래스의 짧은 이름만 써서, 이름이 같으면 Swagger 문서에서 한쪽 스키마가 다른 쪽을 덮어쓴다.
 
 ---
 
@@ -391,10 +397,10 @@ Branch   feat/7-recommend-scoring (develop에서)
 Commit   feat: 공강 점수와 선호 enum 추가
          feat: 꿀교양 점수 추가
          ...
-PR       [FEAT] 추천 점수 계산 (계획 02)  base=develop, closes #7, Development=#7
+PR       [FEAT] 추천 점수 계산 (계획 02)  base=develop, closes #7
 CI       check PASS · Coverage 86% · SonarCloud Quality Gate PASS
 Review   A APPROVED
-Merge    Create a merge commit → 브랜치 삭제 → Issue #7 직접 Close
+Merge    Create a merge commit → 브랜치 자동 삭제 → Issue #7 자동 Close
 ```
 
 ---

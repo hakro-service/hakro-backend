@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+# PR에서만 낡은 검사를 취소한다. main·develop push는 연달아 Merge해도 commit마다 끝까지 돌린다.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    # if 조건은 step 자신의 env를 읽지 못하므로 job 레벨에 둔다.
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+    steps:
+      # 토큰이 빠져 Sonar 없이 통과하는 경로를 막는다. fork PR에는 secret이 전달되지 않지만 2명 팀이라 fork PR을 받지 않는다.
+      # 금방 끝나는 확인이라 맨 앞에 두어 토큰이 없으면 바로 실패한다.
+      - name: Require SONAR_TOKEN
+        if: env.SONAR_TOKEN == ''
+        run: |
+          echo "SONAR_TOKEN이 없습니다. 장애 예외는 협업 규칙 §9.3 절차를 따릅니다."
+          exit 1
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # SonarCloud가 신규 코드를 판정하려면 전체 이력이 필요하다
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+      # 서드파티 액션은 커밋 SHA로 고정한다(ADR-002 §1).
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb   # v6.5.0
+      - name: Cache SonarCloud packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.sonar/cache
+          key: ${{ runner.os }}-sonar
+          restore-keys: ${{ runner.os }}-sonar
+      # test(Testcontainers 포함) + checkstyle + JaCoCo 80% + enforceTestPresence
+      - name: Check
+        run: ./gradlew check --no-daemon
+      - name: Build deployable JAR
+        run: ./gradlew bootJar --no-daemon
+      - name: SonarCloud analyze and wait for Quality Gate
+        run: ./gradlew sonar --no-daemon -Dsonar.qualitygate.wait=true -Dsonar.qualitygate.timeout=600
